@@ -1,0 +1,13 @@
+=========================================
+          EZBAZAR & SMARTCART            
+          Customer Receipt               
+=========================================
+Customer: Saad
+
+Items Purchased:
+- Wireless Mouse ($25.50)
+- Mechanical Keyboard ($80.00)
+-----------------------------------------
+Total Amount: $105.50
+=========================================
+Thank you for shopping with us!
