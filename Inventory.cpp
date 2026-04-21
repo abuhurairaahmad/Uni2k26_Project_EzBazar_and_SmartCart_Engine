@@ -106,3 +106,37 @@ bool Inventory::getProduct(int id, Product& outProduct) const {
     }
     return false;
 }
+
+// Searches for a product and removes it from the vector
+bool Inventory::removeProduct(int id) {
+    for (auto& pair : stock) {
+        auto& vec = pair.second; // Get the vector for this category
+        // Use an STL iterator to find and erase the specific product
+        for (auto it = vec.begin(); it != vec.end(); ++it) {
+            if (it->getProductID() == id) {
+                vec.erase(it);
+                return true; // Successfully deleted
+            }
+        }
+    }
+    return false; // Product ID not found
+}
+
+// Safely deducts stock when a customer makes a purchase
+bool Inventory::reduceStock(int id, int amount) {
+    for (auto& pair : stock) {
+        for (auto& prod : pair.second) {
+            if (prod.getProductID() == id) {
+                // Check if we actually have enough in stock
+                if (prod.getStockQuantity() >= amount) {
+                    prod.setStockQuantity(prod.getStockQuantity() - amount);
+                    return true;
+                } else {
+                    std::cout << "\nNot enough stock! Only " << prod.getStockQuantity() << " left.\n";
+                    return false;
+                }
+            }
+        }
+    }
+    return false; // Product ID not found
+}

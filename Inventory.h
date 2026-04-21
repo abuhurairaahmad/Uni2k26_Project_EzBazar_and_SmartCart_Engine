@@ -41,6 +41,8 @@ public:
     void displayInventory() const;
     void loadFromFile(std::string filename);
     void saveToFile(std::string filename) const;
+    bool removeProduct(int id);
+    bool reduceStock(int id, int amount);
 };
 
 #endif // INVENTORY_H

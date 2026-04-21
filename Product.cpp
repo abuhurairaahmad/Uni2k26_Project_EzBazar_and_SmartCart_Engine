@@ -46,6 +46,8 @@ void Product::setStockQuantity(int newStock) {
 // Prints the product details in a clean, tabular format for the console
 void Product::displayProduct() const {
     std::cout << "[" << productID << "] " 
-              << name << " | Price: $" << std::fixed << std::setprecision(2) << price 
+              << name << " | Price: Rs. " << std::fixed << std::setprecision(2) << price 
               << " | Stock: " << stockQuantity << std::endl;
+              // std::fixed << std::setprecision(2) it basically, formats floating-point
+              // output to display exactly two digits after the decimal point
 }

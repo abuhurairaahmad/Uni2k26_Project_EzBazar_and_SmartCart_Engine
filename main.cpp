@@ -38,7 +38,7 @@ int main() {
 
         // --- MANAGER FLOW ---
         if (mainChoice == 1) {
-            Manager admin("AHA"); // Hardcoded manager identity
+            Manager admin("Abu Huraira Ahmad"); // Hardcoded manager identity
             int mgrChoice = 0;
             
             while (mgrChoice != 4) {
@@ -60,7 +60,7 @@ int main() {
                     cout << "Category (e.g., Electronics, Food): "; cin >> cat;
                     cout << "Product ID (Number): "; cin >> id;
                     cout << "Product Name (Use_Underscores_For_Spaces): "; cin >> name;
-                    cout << "Price: $"; cin >> price;
+                    cout << "Price: Rs. "; cin >> price;
                     cout << "Stock Quantity: "; cin >> stock;
                     
                     storeInventory.addProduct(Product(cat, id, name, price, stock));
@@ -69,8 +69,26 @@ int main() {
                     cout << "\nProduct Added successfully! Press Enter to return...";
                     cin.ignore(); cin.get();
                 }
+                else if (mgrChoice == 3) {
+                    clearScreen();
+                    cout << "--- REMOVE A PRODUCT ---\n";
+                    storeInventory.displayInventory();
+                    cout << "\nEnter the ID of the product to remove: ";
+                    int removeID; cin >> removeID;
+                    
+                    if (storeInventory.removeProduct(removeID)) {
+                        storeInventory.saveToFile("inventory.txt"); // Save the deletion
+                        cout << "\nProduct successfully removed from the store!";
+                    } else {
+                        cout << "\nError: Product ID not found.";
+                    }
+                    cout << "\nPress Enter to return...";
+                    cin.ignore(); cin.get();
+                }
             }
         } 
+
+        
         // --- CUSTOMER FLOW ---
         else if (mainChoice == 2) {
             clearScreen();
@@ -96,16 +114,24 @@ int main() {
                     int pickID; cin >> pickID;
                     
                     if (pickID != 0) {
-                        Product foundProduct;
-                        if (storeInventory.getProduct(pickID, foundProduct)) {
-                            myCart.addItem(foundProduct);
-                        } else {
-                            cout << "Product ID not found!\n";
+                        cout << "How many would you like to buy? ";
+                        int qty; cin >> qty;
+
+                        // Try to reduce the stock first. If successful, add to cart.
+                        if (qty > 0 && storeInventory.reduceStock(pickID, qty)) {
+                            Product foundProduct;
+                            storeInventory.getProduct(pickID, foundProduct);
+                            
+                            // Loop to add the correct amount of items to the cart
+                            for (int i = 0; i < qty; ++i) {
+                                myCart.addItem(foundProduct);
+                            }
+                            cout << "\nSuccessfully added " << qty << " item(s) to your SmartCart!\n";
                         }
-                        cout << "\nPress Enter to continue...";
-                        cin.ignore(); cin.get();
+                        cout << "Press Enter to continue...";
+                        cin.ignore(); cin.get(); 
                     }
-                } 
+                }
                 else if (custChoice == 2) { // View Cart
                     clearScreen();
                     myCart.viewCart();

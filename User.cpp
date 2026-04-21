@@ -33,7 +33,7 @@ Customer::Customer(std::string uname) : User(uname, "Customer") {}
 
 void Customer::displayDashboard() const {
     std::cout << "\n--- EZBAZAR CUSTOMER AISLE (" << username << ") ---\n";
-    std::cout << "1. Browse Departments\n";
+    std::cout << "1. Browse Categories\n";
     std::cout << "2. View My SmartCart\n";
     std::cout << "3. Checkout & Pay\n";
     std::cout << "4. Leave Store\n";

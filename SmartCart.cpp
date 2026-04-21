@@ -31,7 +31,7 @@ void SmartCart::viewCart() const {
         cartItems[i].displayProduct();
     }
     std::cout << "----------------------\n";
-    std::cout << "Current Total: $" << std::fixed << std::setprecision(2) << totalAmount << "\n";
+    std::cout << "Current Total: Rs. " << std::fixed << std::setprecision(2) << totalAmount << "\n";
 }
 
 void SmartCart::checkout(std::string customerName) {
@@ -62,12 +62,12 @@ void SmartCart::checkout(std::string customerName) {
         
         for (size_t i = 0; i < cartItems.size(); ++i) {
             receiptFile << "- " << cartItems[i].getName() 
-                        << " ($" << std::fixed << std::setprecision(2) 
+                        << " (Rs. " << std::fixed << std::setprecision(2) 
                         << cartItems[i].getPrice() << ")\n";
         }
         
         receiptFile << "-----------------------------------------\n";
-        receiptFile << "Total Amount: $" << totalAmount << "\n";
+        receiptFile << "Total Amount: Rs. " << totalAmount << "\n";
         receiptFile << "=========================================\n";
         receiptFile << "Thank you for shopping with us!\n";
 
