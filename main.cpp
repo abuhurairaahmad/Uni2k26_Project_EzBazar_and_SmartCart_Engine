@@ -1,39 +1,131 @@
 // ==========================================
 // Project: EzBazar & SmartCart Engine
 // File: main.cpp
-// Description: Main entry point for the application.
+// Description: Interactive Main Menu Loop
 // ==========================================
 
 #include <iostream>
+#include <string>
 #include "Product.h"
 #include "User.h"
 #include "SmartCart.h"
+#include "Inventory.h"
 #include "Utils.h"
 
+using namespace std;
+
 int main() {
+    // 1. Initialize System & Load Data
+    Inventory& storeInventory = Inventory::getInstance();
+    storeInventory.loadFromFile("inventory.txt");
+
+    int mainChoice = 0;
+
+    // 2. The Master Application Loop
+    while (mainChoice != 3) {
+        clearScreen();
+        cout << "=========================================\n";
+        cout << "  Welcome to EzBazar & SmartCart Engine  \n";
+        cout << "=========================================\n";
+        cout << "1. Store Manager Login\n";
+        cout << "2. Customer (Start Shopping)\n";
+        cout << "3. Exit Application\n";
+        cout << "Choose an option (1-3): ";
+        
+        if (!(cin >> mainChoice)) { // Basic exception handling for bad input
+            cin.clear(); cin.ignore(10000, '\n'); continue; 
+        }
+
+        // --- MANAGER FLOW ---
+        if (mainChoice == 1) {
+            Manager admin("AHA"); // Hardcoded manager identity
+            int mgrChoice = 0;
+            
+            while (mgrChoice != 4) {
+                clearScreen();
+                admin.displayDashboard();
+                cout << "Choose an action: ";
+                cin >> mgrChoice;
+
+                if (mgrChoice == 1) {
+                    clearScreen();
+                    storeInventory.displayInventory();
+                    cout << "\nPress Enter to return...";
+                    cin.ignore(); cin.get();
+                } 
+                else if (mgrChoice == 2) {
+                    clearScreen();
+                    string cat, name; int id, stock; double price;
+                    cout << "--- ADD NEW PRODUCT ---\n";
+                    cout << "Category (e.g., Electronics, Food): "; cin >> cat;
+                    cout << "Product ID (Number): "; cin >> id;
+                    cout << "Product Name (Use_Underscores_For_Spaces): "; cin >> name;
+                    cout << "Price: $"; cin >> price;
+                    cout << "Stock Quantity: "; cin >> stock;
+                    
+                    storeInventory.addProduct(Product(cat, id, name, price, stock));
+                    storeInventory.saveToFile("inventory.txt"); // Save immediately
+                    
+                    cout << "\nProduct Added successfully! Press Enter to return...";
+                    cin.ignore(); cin.get();
+                }
+            }
+        } 
+        // --- CUSTOMER FLOW ---
+        else if (mainChoice == 2) {
+            clearScreen();
+            string custName;
+            cout << "Enter your name for the receipt: ";
+            cin >> custName;
+            
+            Customer shopper(custName);
+            SmartCart myCart;
+            int custChoice = 0;
+
+            while (custChoice != 4) {
+                clearScreen();
+                shopper.displayDashboard();
+                cout << "Choose an action: ";
+                cin >> custChoice;
+
+                if (custChoice == 1) { // Browse & Add to Cart
+                    clearScreen();
+                    storeInventory.displayInventory();
+                    
+                    cout << "\nEnter the ID of the product to add to cart (or 0 to cancel): ";
+                    int pickID; cin >> pickID;
+                    
+                    if (pickID != 0) {
+                        Product foundProduct;
+                        if (storeInventory.getProduct(pickID, foundProduct)) {
+                            myCart.addItem(foundProduct);
+                        } else {
+                            cout << "Product ID not found!\n";
+                        }
+                        cout << "\nPress Enter to continue...";
+                        cin.ignore(); cin.get();
+                    }
+                } 
+                else if (custChoice == 2) { // View Cart
+                    clearScreen();
+                    myCart.viewCart();
+                    cout << "\nPress Enter to return...";
+                    cin.ignore(); cin.get();
+                } 
+                else if (custChoice == 3) { // Checkout
+                    clearScreen();
+                    myCart.checkout(shopper.getUsername());
+                    cout << "\nPress Enter to leave the store...";
+                    cin.ignore(); cin.get();
+                    break; // Exits the customer loop after paying
+                }
+            }
+        }
+    }
+
     clearScreen();
-
-    std::cout << "=========================================" << std::endl;
-    std::cout << "   EzBazar & SmartCart Engine is LIVE!   " << std::endl;
-    std::cout << "=========================================\n" << std::endl;
-
-    // 1. Create a Customer and some Products
-    Customer shopper("Saad");
-    Product item1("Electronics", 101, "Wireless Mouse", 25.50, 50);
-    Product item2("Electronics", 102, "Mechanical Keyboard", 80.00, 30);
-
-    // 2. Create the Cart
-    SmartCart myCart;
-
-    std::cout << "Shopping Session for " << shopper.getUsername() << ":\n";
-    myCart.addItem(item1);
-    myCart.addItem(item2);
-
-    // 3. View the Cart
-    myCart.viewCart();
-
-    // 4. Checkout (This will generate the text file!)
-    myCart.checkout(shopper.getUsername());
-
+    cout << "System shutting down. Saving final inventory state...\n";
+    storeInventory.saveToFile("inventory.txt");
+    cout << "Goodbye!\n";
     return 0;
 }
