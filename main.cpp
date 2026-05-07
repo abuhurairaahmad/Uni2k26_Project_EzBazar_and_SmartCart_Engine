@@ -38,7 +38,16 @@ int main() {
 
         // --- MANAGER FLOW ---
         if (mainChoice == 1) {
+            
             Manager admin("Abu Huraira Ahmad"); // Hardcoded manager identity
+            
+            clearScreen();
+            if (!admin.loginManager()) {
+                cout << "\nAccess Denied! Press Enter to return.";
+                cin.get();
+                continue;
+            }
+            
             int mgrChoice = 0;
             
             while (mgrChoice != 4) {

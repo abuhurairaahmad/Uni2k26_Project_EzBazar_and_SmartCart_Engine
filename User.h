@@ -18,6 +18,8 @@ protected:
     // but the outside world cannot.
     std::string username;
     std::string role;
+    std::string password; 
+    // For simplicity, we will hardcode the manager password in the login function.
 
 public:
     User(std::string uname, std::string r); // Constructor
@@ -25,6 +27,7 @@ public:
 
     std::string getUsername() const;
     std::string getRole() const;
+    bool loginManager();
 
     // Pure Virtual Function (= 0)
     // This forces Manager and Customer to create their own specific dashboards

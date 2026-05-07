@@ -38,3 +38,25 @@ void Customer::displayDashboard() const {
     std::cout << "3. Checkout & Pay\n";
     std::cout << "4. Leave Store\n";
 }
+
+// This function is used to ask for the password from the manager
+bool User::loginManager() {
+    password = "Manager123"; // Hardcoded password for simplicity
+    std::string guessedPassword;
+    int attempts = 3;
+
+    std::cin.ignore(10000, '\n'); // Clear input buffer before getline
+    while (attempts != 0) {
+        std::cout << "Enter Manager Password: "; 
+        std::getline(std::cin, guessedPassword);
+
+        if (guessedPassword == password) {
+            std::cout << "Login successful!\n";
+            return true;
+        } else {
+            attempts--;
+            std::cout << "Wrong password! Attempts left: " << attempts << "\n";
+        }
+    }
+    return false;
+}
