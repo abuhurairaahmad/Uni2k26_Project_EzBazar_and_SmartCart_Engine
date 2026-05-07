@@ -48,6 +48,9 @@ int main() {
                 continue;
             }
             
+            cout << "Loading Manager Dashboard...\n";
+            wait(1.5); // Simulate loading time
+
             int mgrChoice = 0;
             
             while (mgrChoice != 4) {
