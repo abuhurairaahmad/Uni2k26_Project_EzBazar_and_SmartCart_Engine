@@ -32,9 +32,6 @@ int main() {
         cout << "3. Exit Application\n";
         cout << "Choose an option (1-3): ";
         
-        // if (!(cin >> mainChoice)) { // Basic exception handling for bad input
-        //     cin.clear(); cin.ignore(10000, '\n'); continue; 
-        // }
 
         try {
             if (!(cin >> mainChoice) || (mainChoice < 1 || mainChoice > 3)) { // Validate input range
@@ -82,11 +79,6 @@ int main() {
                     cin.get();
                     continue;
                 }
-                // cin >> mgrChoice;
-
-                // if (!(cin >> mgrChoice)) { // Basic exception handling for bad input
-                //     cin.clear(); cin.ignore(10000, '\n'); continue; 
-                // }
 
                 if (mgrChoice == 1) {
                     clearScreen();
@@ -145,7 +137,7 @@ int main() {
                 clearScreen();
                 shopper.displayDashboard();
                 cout << "Choose an action: ";
-                // cin >> custChoice;
+                
                 try {
                     if (!(cin >> custChoice) || (custChoice < 1 || custChoice > 4)) { // Validate input range
                         cin.clear(); cin.ignore(10000, '\n');
