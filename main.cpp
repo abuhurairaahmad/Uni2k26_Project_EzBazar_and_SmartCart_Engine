@@ -62,15 +62,15 @@ int main() {
 
             int mgrChoice = 0;
             
-            while (mgrChoice != 4) {
+            while (mgrChoice != 5) {
                 clearScreen();
                 admin.displayDashboard();
                 cout << "Choose an action: ";
 
                 try {
-                    if (!(cin >> mgrChoice) || (mgrChoice < 1 || mgrChoice > 4)) { // Validate input range
+                    if (!(cin >> mgrChoice) || (mgrChoice < 1 || mgrChoice > 5)) { // Validate input range
                         cin.clear(); cin.ignore(10000, '\n');
-                        throw "Invalid input! Please enter a number between 1 and 4.";
+                        throw "Invalid input! Please enter a number between 1 and 5.";
 
                     }
                 } catch (const char* msg) {
@@ -90,14 +90,25 @@ int main() {
                     clearScreen();
                     string cat, name; int id, stock; double price;
                     cout << "--- ADD NEW PRODUCT ---\n";
-                    cout << "Category (e.g., Electronics, Food): "; cin >> cat;
+                    
+                    // Ask for ID first to run the safety check
                     cout << "Product ID (Number): "; cin >> id;
+                    
+                    // SAFETY CHECK: Does it already exist?
+                    if (storeInventory.productExists(id)) {
+                        cout << "\nError: A product with ID " << id << " already exists in the system!\n";
+                        cout << "Press Enter to return to the dashboard...";
+                        cin.ignore(); cin.get();
+                        continue; // Bails out of adding the product and restarts the loop
+                    }
+
+                    cout << "Category (e.g., Electronics, Food): "; cin >> cat;
                     cout << "Product Name (Use_Underscores_For_Spaces): "; cin >> name;
                     cout << "Price: Rs. "; cin >> price;
                     cout << "Stock Quantity: "; cin >> stock;
                     
                     storeInventory.addProduct(Product(cat, id, name, price, stock));
-                    storeInventory.saveToFile("inventory.txt"); // Save immediately
+                    storeInventory.saveToFile("inventory.txt"); 
                     
                     cout << "\nProduct Added successfully! Press Enter to return...";
                     cin.ignore(); cin.get();
@@ -115,6 +126,36 @@ int main() {
                     } else {
                         cout << "\nError: Product ID not found.";
                     }
+                    cout << "\nPress Enter to return...";
+                    cin.ignore(); cin.get();
+                }
+                else if (mgrChoice == 4) {
+                    clearScreen();
+                    cout << "--- CHANGE STOCK QUANTITY ---\n";
+                    storeInventory.displayInventory();
+                    cout << "\nEnter the ID of the product to update: ";
+                    int updateID; cin >> updateID;
+
+                    if (!storeInventory.productExists(updateID)) {
+                        cout << "\nError: Product ID not found.";
+                        cout << "\nPress Enter to return...";
+                        cin.ignore(); cin.get();
+                        continue;
+                    }
+
+                    cout << "Enter the new stock quantity: ";
+                    int newStock; cin >> newStock;
+
+                    if (newStock < 0) {
+                        cout << "\nError: Stock quantity cannot be negative.";
+                        cout << "\nPress Enter to return...";
+                        cin.ignore(); cin.get();
+                        continue;
+                    }
+
+                    storeInventory.changeStock(updateID, newStock);
+                    storeInventory.saveToFile("inventory.txt"); // Save the stock change
+                    cout << "\nStock quantity updated successfully!";
                     cout << "\nPress Enter to return...";
                     cin.ignore(); cin.get();
                 }
@@ -151,29 +192,56 @@ int main() {
                 }
 
                 if (custChoice == 1) { // Browse & Add to Cart
-                    clearScreen();
-                    storeInventory.displayInventory();
-                    
-                    cout << "\nEnter the ID of the product to add to cart (or 0 to cancel): ";
-                    int pickID; cin >> pickID;
-                    
-                    if (pickID != 0) {
-                        cout << "How many would you like to buy? ";
-                        int qty; cin >> qty;
-
-                        // Try to reduce the stock first. If successful, add to cart.
-                        if (qty > 0 && storeInventory.reduceStock(pickID, qty)) {
-                            Product foundProduct;
-                            storeInventory.getProduct(pickID, foundProduct);
-                            
-                            // Loop to add the correct amount of items to the cart
-                            for (int i = 0; i < qty; ++i) {
-                                myCart.addItem(foundProduct);
+                    while (true) {
+                        clearScreen();
+                        storeInventory.displayInventory();
+                        
+                        cout << "\nEnter the ID of the product to add to cart (or 0 to cancel): ";
+                        int pickID; cin >> pickID;
+                        
+                        if (pickID != 0) {
+                            if (!storeInventory.productExists(pickID)) {
+                                cout << "Invalid product ID. Please try again.\n";
+                                cout << "Press Enter to continue...";
+                                cin.ignore(); cin.get();
+                                continue;
                             }
-                            cout << "\nSuccessfully added " << qty << " item(s) to your SmartCart!\n";
+
+                            cout << "How many would you like to buy? ";
+                            int qty; cin >> qty;
+
+                            // Try to reduce the stock first. If successful, add to cart.
+                            if (qty > 0 && storeInventory.reduceStock(pickID, qty)) {
+                                Product foundProduct;
+                                storeInventory.getProduct(pickID, foundProduct);
+                                
+                                // Loop to add the correct amount of items to the cart
+                                for (int i = 0; i < qty; ++i) {
+                                    myCart.addItem(foundProduct);
+                                }
+                                cout << "\nSuccessfully added " << qty << "X " << foundProduct.getName() << " to your SmartCart!\n";
+                            }
+                            // cout << "Press Enter to continue...";
+                            // cin.ignore(); cin.get(); 
+                            cout << "continue shopping? (y/n): ";
+                            char decision; cin >> decision;
+                            
+                            if (decision == 'Y' || decision == 'y') {
+                                continue; // Loop back to the inventory display
+                            }
+                            else if (decision == 'N' || decision == 'n') {
+                                break; // Exit the shopping loop and return to the customer dashboard
+                            }
+                            else {
+                                cout << "Invalid input. Returning to customer dashboard.\n";
+                                cout << "Press Enter to continue...";
+                                cin.ignore(); cin.get();
+                                break;
+                            }
                         }
-                        cout << "Press Enter to continue...";
-                        cin.ignore(); cin.get(); 
+                        else {
+                            break; // User chose 0 to cancel
+                        }
                     }
                 }
                 else if (custChoice == 2) { // View Cart
@@ -185,6 +253,7 @@ int main() {
                 else if (custChoice == 3) { // Checkout
                     clearScreen();
                     myCart.checkout(shopper.getUsername());
+                    storeInventory.saveToFile("inventory.txt");
                     cout << "\nPress Enter to leave the store...";
                     cin.ignore(); cin.get();
                     break; // Exits the customer loop after paying
@@ -197,5 +266,6 @@ int main() {
     cout << "System shutting down. Saving final inventory state...\n";
     storeInventory.saveToFile("inventory.txt");
     cout << "Goodbye!\n";
+    wait(1.5); // Simulate shutdown time
     return 0;
 }

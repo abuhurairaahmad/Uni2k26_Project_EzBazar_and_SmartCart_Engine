@@ -43,6 +43,9 @@ public:
     void saveToFile(std::string filename) const;
     bool removeProduct(int id);
     bool reduceStock(int id, int amount);
+    bool productExists(int id) const;
+    bool changeStock(int id, int newStock);
+    
 };
 
 #endif // INVENTORY_H

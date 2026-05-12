@@ -17,7 +17,7 @@ SmartCart::SmartCart() {
 void SmartCart::addItem(const Product& p) {
     cartItems.push_back(p); // STL vector operation
     totalAmount += p.getPrice();
-    std::cout << p.getName() << " added to cart.\n";
+    
 }
 
 void SmartCart::viewCart() const {

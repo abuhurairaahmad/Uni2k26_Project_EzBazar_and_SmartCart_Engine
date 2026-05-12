@@ -24,7 +24,8 @@ void Manager::displayDashboard() const {
     std::cout << "1. View Current Inventory\n";
     std::cout << "2. Add a New Product\n";
     std::cout << "3. Remove a Product\n";
-    std::cout << "4. Logout to Main Menu\n";
+    std::cout << "4. Change Stock Quantity of a Product\n";
+    std::cout << "5. Logout to Main Menu\n";
 }
 
 // --- Customer Implementation ---

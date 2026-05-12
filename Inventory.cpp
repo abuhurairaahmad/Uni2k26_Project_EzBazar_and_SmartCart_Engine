@@ -140,3 +140,28 @@ bool Inventory::reduceStock(int id, int amount) {
     }
     return false; // Product ID not found
 }
+
+// Safety check: Returns true if the ID is already in the database
+bool Inventory::productExists(int id) const {
+    for (const auto& pair : stock) {
+        for (const auto& prod : pair.second) {
+            if (prod.getProductID() == id) {
+                return true; // The ID is taken!
+            }
+        }
+    }
+    return false; // The ID is free to use
+}
+
+// Changes the stock quantity of a product (used for restocking)
+bool Inventory::changeStock(int id, int newStock) {
+    for (auto& pair : stock) {
+        for (auto& prod : pair.second) {
+            if (prod.getProductID() == id) {
+                prod.setStockQuantity(newStock);
+                return true; // Stock updated successfully
+            }
+        }
+    }
+    return false; // Product ID not found
+}
