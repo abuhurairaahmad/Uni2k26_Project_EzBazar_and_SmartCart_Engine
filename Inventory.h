@@ -44,7 +44,7 @@ public:
     bool removeProduct(int id);
     bool reduceStock(int id, int amount);
     bool productExists(int id) const;
-    bool changeStock(int id, int newStock);
+    void changeStock(int id, int newStock);
     
 };
 

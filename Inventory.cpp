@@ -154,14 +154,12 @@ bool Inventory::productExists(int id) const {
 }
 
 // Changes the stock quantity of a product (used for restocking)
-bool Inventory::changeStock(int id, int newStock) {
+void Inventory::changeStock(int id, int newStock) {
     for (auto& pair : stock) {
         for (auto& prod : pair.second) {
             if (prod.getProductID() == id) {
                 prod.setStockQuantity(newStock);
-                return true; // Stock updated successfully
             }
         }
     }
-    return false; // Product ID not found
 }
