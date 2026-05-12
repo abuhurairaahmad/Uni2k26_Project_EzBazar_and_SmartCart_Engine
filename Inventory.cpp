@@ -14,7 +14,7 @@ void Inventory::addProduct(const Product& p) {
     stock[p.getCategory()].push_back(p);
 }
 
-// Displays all products neatly, sorted by their department
+// Displays all products neatly, sorted by their category
 void Inventory::displayInventory() const {
     if (stock.empty()) {
         std::cout << "The store is currently completely empty!\n";
@@ -23,7 +23,7 @@ void Inventory::displayInventory() const {
 
     // Iterating through a map using a standard ranged for-loop
     for (const auto& pair : stock) {
-        std::cout << "\n--- Department: " << pair.first << " ---\n";
+        std::cout << "\n--- Category: " << pair.first << " ---\n";
         
         // Iterating through the vector of products in this specific category
         for (const auto& prod : pair.second) {
